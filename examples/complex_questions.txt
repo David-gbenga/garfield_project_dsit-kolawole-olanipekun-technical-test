@@ -1,0 +1,58 @@
+# Complex Questions (Requiring Multi-Query Support)
+
+These questions FAIL with the current implementation because they require multiple queries with dependencies.
+
+## Comparison + Analysis
+
+Compare Q1 revenue across all regions and identify which products drove the most growth
+How does this quarter's performance compare to last year, broken down by customer segment?
+Compare average order values before and after the price increase, then show the top products affected
+
+## Dependent Queries (Query B needs Query A's result)
+
+Show me customers who spent more than the average in the last quarter
+Which products have above-median conversion rates?
+Find orders that are larger than our typical order size (>95th percentile)
+Show me regions where sales declined compared to the company average
+
+## Top-N + Drill-down
+
+What's the conversion rate for our top 3 products?
+Show me customer lifetime value for our 5 biggest accounts
+Get retention metrics for the regions with highest revenue
+
+## Multi-step Aggregation
+
+Calculate the year-over-year growth rate for each product category, then rank them
+Find the month with the highest sales, then show which customers contributed most
+Identify peak shopping hours, then analyze conversion rates during those times
+
+## Conditional Logic
+
+If any region has negative growth, show me the underperforming products in that region
+Find customers who haven't ordered in 6 months but spent over £10k historically
+Show me products where inventory is below reorder threshold (dynamic calculation)
+
+## Cross-query Synthesis
+
+What percentage of revenue comes from our top 20% of customers?
+How many customers account for 80% of our sales? (Pareto analysis)
+Compare new vs returning customer acquisition cost and show ROI by channel
+
+## Time-series Analysis
+
+Show me the 3-month moving average of sales, then highlight weeks that exceeded it by >20%
+Identify seasonal trends in product categories, then forecast next quarter
+Calculate week-over-week growth rates and flag any anomalies (>2 standard deviations)
+
+## Complex Filtering with Context
+
+Show me customers in regions with declining sales who increased their personal spend
+Find products that are trending up nationally but down in specific regions
+Identify customer cohorts with unusual behavior patterns (high engagement, low spend)
+
+## Multi-dimensional Analysis
+
+Break down revenue by region, product category, and customer segment, then identify the top performer in each dimension
+Compare gross margin by product, filter to top 10 by revenue, then show pricing recommendations
+Analyze customer churn by cohort, calculate average contract value for each cohort, then identify at-risk high-value segments

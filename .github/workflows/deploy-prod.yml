@@ -1,0 +1,107 @@
+name: Deploy to Production
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Docker image tag to deploy (must be already deployed to preprod)'
+        required: true
+      confirmation:
+        description: 'Type "DEPLOY TO PROD" to confirm'
+        required: true
+
+env:
+  AWS_REGION: eu-west-2
+  ENVIRONMENT: prod
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+    - name: Validate confirmation
+      run: |
+        if [[ "${{ github.event.inputs.confirmation }}" != "DEPLOY TO PROD" ]]; then
+          echo "❌ Confirmation text does not match. Deployment cancelled."
+          exit 1
+        fi
+        echo "✅ Confirmation validated"
+
+  deploy:
+    needs: validate
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    environment:
+      name: production
+      url: https://garfield.cats.dsit.gov.uk
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN_PROD }}
+        aws-region: ${{ env.AWS_REGION }}
+
+    - name: Verify image exists
+      run: |
+        aws ecr describe-images \
+          --repository-name garfield \
+          --image-ids imageTag=${{ github.event.inputs.image_tag }} \
+          --region $AWS_REGION
+
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_version: 1.5.0
+
+    - name: Terraform Init
+      working-directory: infrastructure/terraform/environments/prod
+      run: terraform init
+
+    - name: Terraform Plan
+      working-directory: infrastructure/terraform/environments/prod
+      run: |
+        terraform plan \
+          -var="image_tag=${{ github.event.inputs.image_tag }}" \
+          -out=tfplan
+
+    - name: Terraform Apply
+      working-directory: infrastructure/terraform/environments/prod
+      run: terraform apply -auto-approve tfplan
+
+    - name: Blue/Green deployment
+      run: |
+        echo "TODO: Implement blue/green deployment strategy"
+        # For production, consider:
+        # 1. Deploy new task definition
+        # 2. Gradually shift traffic
+        # 3. Monitor metrics
+        # 4. Rollback if needed
+
+    - name: Force ECS deployment
+      run: |
+        CLUSTER=$(aws ecs list-clusters --region $AWS_REGION --query 'clusterArns[?contains(@, `garfield`)]' --output text)
+        SERVICE=$(aws ecs list-services --cluster $CLUSTER --region $AWS_REGION --query 'serviceArns[0]' --output text)
+
+        aws ecs update-service \
+          --cluster $CLUSTER \
+          --service $SERVICE \
+          --force-new-deployment \
+          --region $AWS_REGION
+
+        aws ecs wait services-stable \
+          --cluster $CLUSTER \
+          --services $SERVICE \
+          --region $AWS_REGION \
+          --max-attempts 30 \
+          --delay 10
+
+    - name: Production deployment notification
+      run: |
+        echo "🚀 PRODUCTION DEPLOYMENT COMPLETE"
+        echo "Image: ${{ github.event.inputs.image_tag }}"
+        echo "Time: $(date -u +%Y-%m-%dT%H:%M:%SZ)"

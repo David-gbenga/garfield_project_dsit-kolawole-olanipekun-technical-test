@@ -1,0 +1,9 @@
+# Copy this file to terraform.tfvars and customize
+
+aws_region       = "eu-west-2"
+environment      = "prod"
+image_tag        = "latest"
+athena_database  = "analytics"
+data_bucket      = "cats-prod-raw-alpha"
+llm_provider     = "bedrock"
+bedrock_model    = "anthropic.claude-3-5-sonnet-20241022-v2:0"

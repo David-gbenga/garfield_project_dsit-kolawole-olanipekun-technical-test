@@ -1,0 +1,84 @@
+name: Deploy to Preprod
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Docker image tag to deploy'
+        required: true
+
+env:
+  AWS_REGION: eu-west-2
+  ENVIRONMENT: preprod
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+    environment:
+      name: preprod
+      url: https://garfield.preprod.cats.dsit.gov.uk
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN_PREPROD }}
+        aws-region: ${{ env.AWS_REGION }}
+
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_version: 1.5.0
+
+    - name: Determine image tag
+      id: image-tag
+      run: |
+        if [[ "${{ github.event_name }}" == "release" ]]; then
+          TAG=${{ github.event.release.tag_name }}
+        else
+          TAG=${{ github.event.inputs.image_tag }}
+        fi
+        echo "tag=$TAG" >> $GITHUB_OUTPUT
+
+    - name: Terraform Init
+      working-directory: infrastructure/terraform/environments/preprod
+      run: terraform init
+
+    - name: Terraform Plan
+      working-directory: infrastructure/terraform/environments/preprod
+      run: |
+        terraform plan \
+          -var="image_tag=${{ steps.image-tag.outputs.tag }}" \
+          -out=tfplan
+
+    - name: Terraform Apply
+      working-directory: infrastructure/terraform/environments/preprod
+      run: terraform apply -auto-approve tfplan
+
+    - name: Force ECS deployment
+      run: |
+        CLUSTER=$(aws ecs list-clusters --region $AWS_REGION --query 'clusterArns[?contains(@, `garfield`)]' --output text)
+        SERVICE=$(aws ecs list-services --cluster $CLUSTER --region $AWS_REGION --query 'serviceArns[0]' --output text)
+
+        aws ecs update-service \
+          --cluster $CLUSTER \
+          --service $SERVICE \
+          --force-new-deployment \
+          --region $AWS_REGION
+
+        aws ecs wait services-stable \
+          --cluster $CLUSTER \
+          --services $SERVICE \
+          --region $AWS_REGION
+
+    - name: Deployment notification
+      run: |
+        echo "✅ Deployed to preprod: ${{ steps.image-tag.outputs.tag }}"

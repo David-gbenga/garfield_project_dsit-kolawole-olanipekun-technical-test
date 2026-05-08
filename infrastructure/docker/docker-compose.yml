@@ -1,0 +1,53 @@
+version: '3.9'
+
+services:
+  garfield:
+    build:
+      context: ../..
+      dockerfile: infrastructure/docker/Dockerfile
+    container_name: garfield-api
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=dev
+      - LOG_LEVEL=INFO
+      - LLM_PROVIDER=mock
+      - API_HOST=0.0.0.0
+      - API_PORT=8000
+    volumes:
+      # Mount source code for development (hot reload)
+      # Comment out for production-like testing
+      - ../../src:/app/src
+      - ../../data:/app/data  # Persist database
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/"]
+      interval: 10s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+    restart: unless-stopped
+    networks:
+      - garfield-network
+
+  # LocalStack - Mock AWS services for advanced testing
+  # Optional: Only needed if you want to test against mock Athena/S3
+  localstack:
+    image: localstack/localstack:latest
+    container_name: garfield-localstack
+    ports:
+      - "4566:4566"  # LocalStack gateway
+    environment:
+      - SERVICES=athena,s3,secretsmanager
+      - DEBUG=0
+      - DATA_DIR=/tmp/localstack/data
+    volumes:
+      - localstack-data:/tmp/localstack
+    networks:
+      - garfield-network
+
+networks:
+  garfield-network:
+    driver: bridge
+
+volumes:
+  localstack-data:

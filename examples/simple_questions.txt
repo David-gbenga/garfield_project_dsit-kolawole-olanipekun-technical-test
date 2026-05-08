@@ -1,0 +1,33 @@
+# Simple Questions (Currently Working)
+
+These questions work with the current `simple_query.py` workflow because they can be answered with a single SQL query.
+
+## Aggregate Queries
+
+What was the total revenue in Q1 2024?
+How many orders were placed last month?
+What's the average order value?
+What was the highest transaction amount this year?
+
+## Top-N Queries
+
+Who are our top 5 customers by revenue?
+What are the 10 best-selling products?
+Show me the top 3 sales regions.
+
+## Simple Filtering
+
+Which customers are in the UK?
+What products cost more than £100?
+Show me orders from January 2024.
+
+## Counting
+
+How many customers do we have?
+How many unique products were sold last quarter?
+
+## Grouping
+
+What's the revenue breakdown by region?
+Show me order counts by month for 2024.
+What's the sales total by product category?

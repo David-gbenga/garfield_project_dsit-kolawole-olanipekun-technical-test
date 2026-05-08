@@ -1,0 +1,85 @@
+name: Deploy to Dev
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        description: 'Docker image tag to deploy'
+        required: false
+        default: 'latest'
+
+env:
+  AWS_REGION: eu-west-2
+  ENVIRONMENT: dev
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Configure AWS credentials
+      uses: aws-actions/configure-aws-credentials@v4
+      with:
+        role-to-assume: ${{ secrets.AWS_DEPLOY_ROLE_ARN }}
+        aws-region: ${{ env.AWS_REGION }}
+
+    - name: Setup Terraform
+      uses: hashicorp/setup-terraform@v3
+      with:
+        terraform_version: 1.5.0
+
+    - name: Terraform Init
+      working-directory: infrastructure/terraform/environments/dev
+      run: terraform init
+
+    - name: Terraform Plan
+      working-directory: infrastructure/terraform/environments/dev
+      run: |
+        terraform plan \
+          -var="image_tag=${{ github.event.inputs.image_tag || 'latest' }}" \
+          -out=tfplan
+
+    - name: Terraform Apply
+      working-directory: infrastructure/terraform/environments/dev
+      run: terraform apply -auto-approve tfplan
+
+    - name: Get ECS cluster info
+      id: ecs-info
+      run: |
+        CLUSTER=$(aws ecs list-clusters --region $AWS_REGION --query 'clusterArns[?contains(@, `garfield`)]' --output text)
+        SERVICE=$(aws ecs list-services --cluster $CLUSTER --region $AWS_REGION --query 'serviceArns[0]' --output text)
+        echo "cluster=$CLUSTER" >> $GITHUB_OUTPUT
+        echo "service=$SERVICE" >> $GITHUB_OUTPUT
+
+    - name: Force ECS deployment
+      run: |
+        aws ecs update-service \
+          --cluster ${{ steps.ecs-info.outputs.cluster }} \
+          --service ${{ steps.ecs-info.outputs.service }} \
+          --force-new-deployment \
+          --region $AWS_REGION
+
+    - name: Wait for service stability
+      run: |
+        aws ecs wait services-stable \
+          --cluster ${{ steps.ecs-info.outputs.cluster }} \
+          --services ${{ steps.ecs-info.outputs.service }} \
+          --region $AWS_REGION
+
+    - name: Get deployment URL
+      run: |
+        ALB_DNS=$(aws elbv2 describe-load-balancers \
+          --region $AWS_REGION \
+          --query 'LoadBalancers[?contains(LoadBalancerName, `garfield`)].DNSName' \
+          --output text)
+        echo "✅ Deployment complete!"
+        echo "ALB DNS: https://$ALB_DNS"
+        echo "Check health: https://$ALB_DNS/"
