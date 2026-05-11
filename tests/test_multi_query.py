@@ -9,7 +9,9 @@ def test_above_average_question_uses_multi_query_workflow(tmp_path):
     client = SQLiteClient(str(db_path))
     workflow = create_multi_query_workflow(client)
 
-    result = workflow.invoke({"question": "Show me customers who spent more than the average in Q1 2024"})
+    result = workflow.invoke(
+        {"question": "Show me customers who spent more than the average in Q1 2024"}
+    )
 
     assert result["metadata"]["workflow_type"] == "multi_query"
     assert result["completed_steps"] == ["average_spend", "customers_above_average"]

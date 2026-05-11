@@ -2,7 +2,7 @@
 
 import sqlite3
 from pathlib import Path
-from typing import Any
+
 from src.clients.base import DataClient, QueryResult
 from src.utils.exceptions import QueryExecutionError
 from src.utils.logger import get_logger
@@ -36,6 +36,7 @@ class SQLiteClient(DataClient):
 
             # Import here to avoid circular dependency
             from src.database.seed_data import seed_database
+
             seed_database(self.db_path)
 
     def execute(self, query: str) -> QueryResult:
@@ -65,30 +66,20 @@ class SQLiteClient(DataClient):
 
             conn.close()
 
-            logger.info("query_executed",
-                       row_count=len(rows),
-                       columns=columns)
+            logger.info("query_executed", row_count=len(rows), columns=columns)
 
             return QueryResult(columns=columns, rows=rows)
 
         except sqlite3.Error as e:
-            logger.error("query_execution_failed",
-                        error=str(e),
-                        query=query[:200])
+            logger.error("query_execution_failed", error=str(e), query=query[:200])
 
             # Determine if error is retriable
             retriable = "locked" in str(e).lower() or "busy" in str(e).lower()
 
-            raise QueryExecutionError(
-                message=f"SQLite error: {e}",
-                retriable=retriable
-            )
+            raise QueryExecutionError(message=f"SQLite error: {e}", retriable=retriable)
         except Exception as e:
             logger.error("unexpected_error", error=str(e))
-            raise QueryExecutionError(
-                message=f"Unexpected error: {e}",
-                retriable=False
-            )
+            raise QueryExecutionError(message=f"Unexpected error: {e}", retriable=False)
 
     def validate_query(self, query: str) -> bool:
         """Validate query syntax without executing.

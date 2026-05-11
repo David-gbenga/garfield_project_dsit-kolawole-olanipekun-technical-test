@@ -1,11 +1,13 @@
 """Configuration settings for Garfield."""
 
-from enum import Enum
+from enum import StrEnum
+
 from pydantic_settings import BaseSettings
 
 
-class Environment(str, Enum):
+class Environment(StrEnum):
     """Environment types."""
+
     DEVELOPMENT = "development"
     STAGING = "staging"
     PRODUCTION = "production"

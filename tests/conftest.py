@@ -1,6 +1,7 @@
 """Pytest fixtures and configuration."""
 
 import pytest
+
 from src.clients.sqlite_client import SQLiteClient
 from src.workflows.simple_query import create_simple_workflow
 
@@ -28,7 +29,7 @@ def sample_query_result():
             ["Industrial Solutions", 1033438.63],
             ["Global Bank Group", 770632.15],
             ["CloudFirst Solutions", 534439.70],
-        ]
+        ],
     }
 
 
@@ -45,5 +46,5 @@ def sample_questions():
             "Compare Q1 revenue across all regions and identify which products drove growth",
             "Show me customers who spent more than the average in the last quarter",
             "What's the conversion rate for our top 3 products?",
-        ]
+        ],
     }

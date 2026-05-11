@@ -1,13 +1,15 @@
 """Custom exceptions for Garfield."""
 
 
-class GarfieldException(Exception):
+class GarfieldException(Exception):  # noqa: N818
     """Base exception for all Garfield errors."""
+
     pass
 
 
 class QueryGenerationError(GarfieldException):
     """Error generating SQL from natural language."""
+
     pass
 
 
@@ -27,4 +29,5 @@ class QueryExecutionError(GarfieldException):
 
 class QueryValidationError(GarfieldException):
     """Error validating SQL query."""
+
     pass

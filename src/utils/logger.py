@@ -4,8 +4,8 @@ Uses Python's built-in logging with structured JSON output.
 For production, integrate with CloudWatch Logs.
 """
 
-import logging
 import json
+import logging
 from typing import Any
 
 
@@ -25,7 +25,7 @@ class StructuredLogger:
         """Configure log handler if not already configured."""
         if not self.logger.handlers:
             handler = logging.StreamHandler()
-            formatter = logging.Formatter('%(message)s')
+            formatter = logging.Formatter("%(message)s")
             handler.setFormatter(formatter)
             self.logger.addHandler(handler)
             self.logger.setLevel(logging.INFO)
@@ -38,10 +38,7 @@ class StructuredLogger:
             event: Event name/type
             **kwargs: Additional structured fields
         """
-        log_data = {
-            "event": event,
-            **kwargs
-        }
+        log_data = {"event": event, **kwargs}
         log_message = json.dumps(log_data)
 
         if level == "debug":

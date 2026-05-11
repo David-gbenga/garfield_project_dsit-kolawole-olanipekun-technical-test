@@ -1,8 +1,9 @@
 """Tests for Athena client."""
 
 import pytest
-from src.clients.sqlite_client import SQLiteClient
+
 from src.clients.base import QueryResult
+from src.clients.sqlite_client import SQLiteClient
 
 
 def test_athena_client_total_revenue():
@@ -34,16 +35,17 @@ def test_athena_client_top_customers():
     assert len(result.rows) == 5
     # Updated to match new seed data (Assembly Line Systems, TechVision Corp, or Industrial Solutions should be top)
     top_customer_names = [row[0] for row in result.rows]
-    assert any(customer in top_customer_names for customer in ["Assembly Line Systems", "TechVision Corp", "Industrial Solutions"])
+    assert any(
+        customer in top_customer_names
+        for customer in ["Assembly Line Systems", "TechVision Corp", "Industrial Solutions"]
+    )
 
 
 def test_athena_client_revenue_by_region():
     """Test querying revenue by region."""
     client = SQLiteClient()
 
-    result = client.execute(
-        "SELECT region, SUM(revenue) FROM sales GROUP BY region"
-    )
+    result = client.execute("SELECT region, SUM(revenue) FROM sales GROUP BY region")
 
     assert isinstance(result, QueryResult)
     assert "region" in result.columns
@@ -70,7 +72,9 @@ def test_athena_client_validate_query():
 
     # Valid queries
     assert client.validate_query("SELECT * FROM sales")
-    assert client.validate_query("SELECT customer_name FROM customers WHERE customer_id = 'CUST001'")
+    assert client.validate_query(
+        "SELECT customer_name FROM customers WHERE customer_id = 'CUST001'"
+    )
 
     # Invalid queries
     assert not client.validate_query("DELETE FROM sales")  # No SELECT
@@ -79,10 +83,7 @@ def test_athena_client_validate_query():
 
 def test_query_result_to_dict():
     """Test QueryResult to_dict conversion."""
-    result = QueryResult(
-        columns=["col1", "col2"],
-        rows=[[1, 2], [3, 4]]
-    )
+    result = QueryResult(columns=["col1", "col2"], rows=[[1, 2], [3, 4]])
 
     result_dict = result.to_dict()
 

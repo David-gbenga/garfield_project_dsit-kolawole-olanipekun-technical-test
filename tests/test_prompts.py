@@ -1,6 +1,6 @@
 """Tests for prompt templates."""
 
-from src.prompts.templates import generate_sql_prompt, format_answer_prompt
+from src.prompts.templates import format_answer_prompt, generate_sql_prompt
 
 
 def test_generate_sql_total_revenue():
@@ -31,10 +31,7 @@ def test_generate_sql_revenue_by_region():
 
 def test_format_answer_total_revenue():
     """Test answer formatting for total revenue."""
-    results = {
-        "columns": ["total_revenue"],
-        "rows": [[2300000]]
-    }
+    results = {"columns": ["total_revenue"], "rows": [[2300000]]}
 
     answer = format_answer_prompt("What was the total revenue?", results)
 
@@ -48,7 +45,7 @@ def test_format_answer_top_customers():
         "rows": [
             ["Acme Corp", 450000],
             ["TechStart Inc", 380000],
-        ]
+        ],
     }
 
     answer = format_answer_prompt("Who are the top customers?", results)
@@ -59,10 +56,7 @@ def test_format_answer_top_customers():
 
 def test_format_answer_empty_results():
     """Test answer formatting with no results."""
-    results = {
-        "columns": ["col1"],
-        "rows": []
-    }
+    results = {"columns": ["col1"], "rows": []}
 
     answer = format_answer_prompt("Test question?", results)
 
@@ -76,7 +70,7 @@ def test_format_answer_with_comparison():
         "rows": [
             ["North", 1000000, 1200000],
             ["South", 800000, 850000],
-        ]
+        ],
     }
 
     answer = format_answer_prompt("Compare revenue across regions", results)

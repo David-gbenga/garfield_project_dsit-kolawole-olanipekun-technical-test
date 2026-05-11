@@ -8,15 +8,13 @@ from typing import Any
 @dataclass
 class QueryResult:
     """Result from executing a query."""
+
     columns: list[str]
     rows: list[list[Any]]
 
     def to_dict(self) -> dict:
         """Convert to dictionary format."""
-        return {
-            "columns": self.columns,
-            "rows": self.rows
-        }
+        return {"columns": self.columns, "rows": self.rows}
 
 
 class DataClient(ABC):

@@ -1,12 +1,14 @@
 """FastAPI application for Garfield."""
 
+import time
+
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
-from src.workflows.multi_query import create_multi_query_workflow
+
 from src.clients.sqlite_client import get_data_client
-from src.utils.logger import get_logger
 from src.config.settings import settings
-import time
+from src.utils.logger import get_logger
+from src.workflows.multi_query import create_multi_query_workflow
 
 logger = get_logger(__name__)
 
@@ -21,11 +23,13 @@ app = FastAPI(
 
 class ChatRequest(BaseModel):
     """Request model for /chat endpoint."""
+
     question: str = Field(..., min_length=1, description="Natural language question")
 
 
 class ChatResponse(BaseModel):
     """Response model for /chat endpoint."""
+
     answer: str = Field(..., description="Natural language answer")
     sql_query: str | None = Field(None, description="Generated SQL query")
     execution_time_ms: int = Field(..., description="Total execution time in milliseconds")
@@ -64,9 +68,9 @@ def chat(request: ChatRequest):
         data_client = get_data_client()
 
         # Create and run workflow
-        #workflow = create_simple_workflow(data_client)
-        #result = workflow.invoke({"question": request.question})
-        
+        # workflow = create_simple_workflow(data_client)
+        # result = workflow.invoke({"question": request.question})
+
         # Create and run workflow
         workflow = create_multi_query_workflow(data_client)
         result = workflow.invoke({"question": request.question})
@@ -79,8 +83,7 @@ def chat(request: ChatRequest):
         # Build response
         execution_time_ms = int((time.time() - start_time) * 1000)
 
-        logger.info("chat_request_completed",
-                   execution_time_ms=execution_time_ms)
+        logger.info("chat_request_completed", execution_time_ms=execution_time_ms)
 
         return ChatResponse(
             answer=result.get("answer", "I couldn't generate an answer."),
@@ -98,6 +101,7 @@ def chat(request: ChatRequest):
 
 if __name__ == "__main__":
     import uvicorn
+
     uvicorn.run(
         app,
         host=settings.api_host,

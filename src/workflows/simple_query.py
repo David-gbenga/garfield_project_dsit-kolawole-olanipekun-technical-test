@@ -9,12 +9,13 @@ It does NOT work for complex questions requiring multiple queries:
 - "Show me customers who spent more than average"
 """
 
-from langgraph.graph import StateGraph, END
-from src.workflows.state import QueryState
+from langgraph.graph import END, StateGraph
+
 from src.clients.base import DataClient
-from src.prompts.templates import generate_sql_prompt, format_answer_prompt
+from src.prompts.templates import format_answer_prompt, generate_sql_prompt
 from src.utils.exceptions import QueryExecutionError, QueryGenerationError
 from src.utils.logger import get_logger
+from src.workflows.state import QueryState
 
 logger = get_logger(__name__)
 
@@ -67,16 +68,12 @@ class SimpleQueryWorkflow:
         try:
             result = self.data_client.execute(sql_query)
 
-            logger.info("query_executed",
-                       row_count=len(result.rows),
-                       columns=result.columns)
+            logger.info("query_executed", row_count=len(result.rows), columns=result.columns)
 
             return {"results": result.to_dict()}
 
         except QueryExecutionError as e:
-            logger.error("query_execution_failed",
-                        error=str(e),
-                        retriable=e.retriable)
+            logger.error("query_execution_failed", error=str(e), retriable=e.retriable)
             return {"error": f"Query execution failed: {e}"}
         except Exception as e:
             logger.error("unexpected_error", error=str(e))

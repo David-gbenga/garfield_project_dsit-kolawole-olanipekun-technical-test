@@ -1,7 +1,7 @@
 """Tests for FastAPI application."""
 
-import pytest
 from fastapi.testclient import TestClient
+
 from src.api.main import app
 
 client = TestClient(app)
@@ -20,10 +20,7 @@ def test_health_check():
 
 def test_chat_endpoint_simple_question():
     """Test chat endpoint with simple question."""
-    response = client.post(
-        "/chat",
-        json={"question": "What was the total revenue in Q1 2024?"}
-    )
+    response = client.post("/chat", json={"question": "What was the total revenue in Q1 2024?"})
 
     assert response.status_code == 200
     data = response.json()
@@ -37,30 +34,21 @@ def test_chat_endpoint_simple_question():
 
 def test_chat_endpoint_empty_question():
     """Test chat endpoint with empty question."""
-    response = client.post(
-        "/chat",
-        json={"question": ""}
-    )
+    response = client.post("/chat", json={"question": ""})
 
     assert response.status_code == 422  # Validation error
 
 
 def test_chat_endpoint_missing_question():
     """Test chat endpoint without question field."""
-    response = client.post(
-        "/chat",
-        json={}
-    )
+    response = client.post("/chat", json={})
 
     assert response.status_code == 422  # Validation error
 
 
 def test_chat_endpoint_returns_metadata():
     """Test that chat endpoint returns proper response structure."""
-    response = client.post(
-        "/chat",
-        json={"question": "Test question"}
-    )
+    response = client.post("/chat", json={"question": "Test question"})
 
     assert response.status_code == 200
     data = response.json()

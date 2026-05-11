@@ -11,13 +11,14 @@ The simulator uses:
 """
 
 import re
-from typing import Any
 from dataclasses import dataclass
+from typing import Any
 
 
 @dataclass
 class QueryPattern:
     """Pattern for matching questions to SQL templates."""
+
     keywords: list[str]  # All must be present
     optional_keywords: list[str]  # At least one must be present
     sql_template: str
@@ -31,7 +32,7 @@ SQL_PATTERNS = [
         keywords=["total", "revenue"],
         optional_keywords=["q1", "q2", "q3", "q4", "2023", "2024", "quarter"],
         sql_template="SELECT SUM(revenue) as total_revenue FROM sales WHERE quarter = '{quarter}'",
-        description="Total revenue for a specific quarter"
+        description="Total revenue for a specific quarter",
     ),
     QueryPattern(
         keywords=["revenue", "region"],
@@ -43,7 +44,7 @@ SQL_PATTERNS = [
             GROUP BY region
             ORDER BY total_revenue DESC
         """,
-        description="Revenue breakdown by region"
+        description="Revenue breakdown by region",
     ),
     QueryPattern(
         keywords=["revenue", "product"],
@@ -55,7 +56,7 @@ SQL_PATTERNS = [
             GROUP BY product_name
             ORDER BY total_revenue DESC
         """,
-        description="Revenue breakdown by product"
+        description="Revenue breakdown by product",
     ),
     QueryPattern(
         keywords=["revenue", "customer", "by"],
@@ -67,9 +68,8 @@ SQL_PATTERNS = [
             GROUP BY customer_name
             ORDER BY total_revenue DESC
         """,
-        description="Revenue breakdown by customer"
+        description="Revenue breakdown by customer",
     ),
-
     # Top N patterns
     QueryPattern(
         keywords=["top", "customer"],
@@ -82,7 +82,7 @@ SQL_PATTERNS = [
             ORDER BY total_revenue DESC
             LIMIT {limit}
         """,
-        description="Top N customers by revenue"
+        description="Top N customers by revenue",
     ),
     QueryPattern(
         keywords=["top", "product"],
@@ -95,7 +95,7 @@ SQL_PATTERNS = [
             ORDER BY total_revenue DESC
             LIMIT {limit}
         """,
-        description="Top N products by revenue"
+        description="Top N products by revenue",
     ),
     QueryPattern(
         keywords=["top", "region"],
@@ -108,9 +108,8 @@ SQL_PATTERNS = [
             ORDER BY total_revenue DESC
             LIMIT {limit}
         """,
-        description="Top N regions by revenue"
+        description="Top N regions by revenue",
     ),
-
     # Bottom/worst patterns
     QueryPattern(
         keywords=["bottom", "customer"],
@@ -123,7 +122,7 @@ SQL_PATTERNS = [
             ORDER BY total_revenue ASC
             LIMIT {limit}
         """,
-        description="Bottom N customers by revenue"
+        description="Bottom N customers by revenue",
     ),
     QueryPattern(
         keywords=["bottom", "product"],
@@ -136,7 +135,7 @@ SQL_PATTERNS = [
             ORDER BY total_revenue ASC
             LIMIT {limit}
         """,
-        description="Bottom N products by revenue"
+        description="Bottom N products by revenue",
     ),
     QueryPattern(
         keywords=["worst", "product"],
@@ -149,21 +148,20 @@ SQL_PATTERNS = [
             ORDER BY total_revenue ASC
             LIMIT {limit}
         """,
-        description="Worst performing products"
+        description="Worst performing products",
     ),
-
     # Average patterns
     QueryPattern(
         keywords=["average", "spend"],
         optional_keywords=["customer", "quarterly", "per"],
         sql_template="SELECT AVG(total_spend) as average_spend FROM customer_quarterly_spend WHERE quarter = '{quarter}'",
-        description="Average customer spend"
+        description="Average customer spend",
     ),
     QueryPattern(
         keywords=["average", "revenue"],
         optional_keywords=["transaction", "per", "order"],
         sql_template="SELECT AVG(revenue) as average_revenue FROM sales {where_clause}",
-        description="Average revenue per transaction"
+        description="Average revenue per transaction",
     ),
     QueryPattern(
         keywords=["average", "order", "value"],
@@ -175,35 +173,33 @@ SQL_PATTERNS = [
             GROUP BY customer_name
             ORDER BY avg_order_value DESC
         """,
-        description="Average order value by customer"
+        description="Average order value by customer",
     ),
-
     # Count patterns
     QueryPattern(
         keywords=["customer"],
         optional_keywords=["count", "number", "how", "many", "total", "unique"],
         sql_template="SELECT COUNT(DISTINCT customer_id) as customer_count FROM sales {where_clause}",
-        description="Count of customers"
+        description="Count of customers",
     ),
     QueryPattern(
         keywords=["many", "customer"],
         optional_keywords=["how", "count", "number", "total"],
         sql_template="SELECT COUNT(DISTINCT customer_id) as customer_count FROM sales {where_clause}",
-        description="Count of customers (how many)"
+        description="Count of customers (how many)",
     ),
     QueryPattern(
         keywords=["count", "transaction"],
         optional_keywords=["number", "how many", "total"],
         sql_template="SELECT COUNT(*) as transaction_count FROM sales {where_clause}",
-        description="Count of transactions"
+        description="Count of transactions",
     ),
     QueryPattern(
         keywords=["count", "product"],
         optional_keywords=["sold", "number"],
         sql_template="SELECT COUNT(DISTINCT product_id) as product_count FROM sales {where_clause}",
-        description="Count of products sold"
+        description="Count of products sold",
     ),
-
     # Comparison patterns (year-over-year, quarter-over-quarter)
     QueryPattern(
         keywords=["compare", "revenue"],
@@ -216,7 +212,7 @@ SQL_PATTERNS = [
             WHERE quarter IN ('{quarter1}', '{quarter2}')
             GROUP BY region
         """,
-        description="Compare revenue across time periods"
+        description="Compare revenue across time periods",
     ),
     QueryPattern(
         keywords=["growth", "revenue"],
@@ -232,9 +228,8 @@ SQL_PATTERNS = [
             WHERE quarter IN ('Q1-2023', 'Q1-2024')
             GROUP BY region
         """,
-        description="Revenue growth analysis"
+        description="Revenue growth analysis",
     ),
-
     # Conversion rate patterns
     QueryPattern(
         keywords=["conversion", "rate"],
@@ -249,23 +244,21 @@ SQL_PATTERNS = [
             WHERE pm.quarter = '{quarter}'
             ORDER BY conversion_rate_pct DESC
         """,
-        description="Product conversion rates"
+        description="Product conversion rates",
     ),
-
     # Filter patterns (specific regions, products, customers)
     QueryPattern(
         keywords=["revenue", "north"],
         optional_keywords=["region", "in"],
         sql_template="SELECT SUM(revenue) as total_revenue FROM sales WHERE region = 'North' {and_clause}",
-        description="Revenue for North region"
+        description="Revenue for North region",
     ),
     QueryPattern(
         keywords=["revenue", "south"],
         optional_keywords=["region", "in"],
         sql_template="SELECT SUM(revenue) as total_revenue FROM sales WHERE region = 'South' {and_clause}",
-        description="Revenue for South region"
+        description="Revenue for South region",
     ),
-
     # Industry-specific patterns
     QueryPattern(
         keywords=["customer", "industry"],
@@ -278,9 +271,8 @@ SQL_PATTERNS = [
             GROUP BY c.industry
             ORDER BY total_revenue DESC
         """,
-        description="Revenue by customer industry"
+        description="Revenue by customer industry",
     ),
-
     # Quantity patterns
     QueryPattern(
         keywords=["quantity", "sold"],
@@ -292,15 +284,14 @@ SQL_PATTERNS = [
             GROUP BY product_name
             ORDER BY total_quantity DESC
         """,
-        description="Total quantity sold by product"
+        description="Total quantity sold by product",
     ),
-
     # Date range patterns
     QueryPattern(
         keywords=["revenue", "last", "quarter"],
         optional_keywords=["previous", "recent"],
         sql_template="SELECT SUM(revenue) as total_revenue FROM sales WHERE quarter = 'Q1-2024'",
-        description="Revenue for most recent quarter"
+        description="Revenue for most recent quarter",
     ),
     QueryPattern(
         keywords=["sales", "recent"],
@@ -311,7 +302,7 @@ SQL_PATTERNS = [
             ORDER BY transaction_date DESC
             LIMIT 10
         """,
-        description="Recent sales transactions"
+        description="Recent sales transactions",
     ),
 ]
 
@@ -341,7 +332,7 @@ def extract_quarter(question: str) -> str:
 def extract_limit(question: str) -> int:
     """Extract limit/top N from question."""
     # Look for numbers in the question
-    numbers = re.findall(r'\b(\d+)\b', question)
+    numbers = re.findall(r"\b(\d+)\b", question)
 
     if numbers:
         n = int(numbers[0])
@@ -364,7 +355,7 @@ def match_pattern(question: str) -> tuple[QueryPattern | None, dict[str, Any]]:
         (pattern, params) if match found, else (None, {})
     """
     question_lower = question.lower()
-    words = set(re.findall(r'\w+', question_lower))
+    words = set(re.findall(r"\w+", question_lower))
 
     best_match = None
     best_score = 0
@@ -464,13 +455,21 @@ def format_answer(question: str, results: dict[str, Any]) -> str:
         return "\n".join(lines)
 
     # Top/Bottom N lists
-    if ("top" in question_lower or "bottom" in question_lower or "worst" in question_lower) and len(columns) >= 2:
+    if ("top" in question_lower or "bottom" in question_lower or "worst" in question_lower) and len(
+        columns
+    ) >= 2:
         entity_col = columns[0]
         metric_col = columns[1]
 
-        entity_type = "customers" if "customer" in entity_col else \
-                     "products" if "product" in entity_col else \
-                     "regions" if "region" in entity_col else "items"
+        entity_type = (
+            "customers"
+            if "customer" in entity_col
+            else "products"
+            if "product" in entity_col
+            else "regions"
+            if "region" in entity_col
+            else "items"
+        )
 
         ranking = "bottom" if "bottom" in question_lower or "worst" in question_lower else "top"
 
@@ -503,7 +502,9 @@ def format_answer(question: str, results: dict[str, Any]) -> str:
         return "\n".join(lines)
 
     # Comparison/growth data (3+ columns) - check AFTER industry
-    if len(columns) >= 3 and any(term in " ".join(columns) for term in ["period", "revenue", "growth"]):
+    if len(columns) >= 3 and any(
+        term in " ".join(columns) for term in ["period", "revenue", "growth"]
+    ):
         lines = []
         for row in rows:
             region = row[0]
@@ -517,8 +518,10 @@ def format_answer(question: str, results: dict[str, Any]) -> str:
             else:
                 # Calculate growth
                 if prev and prev > 0:
-                    growth = ((curr - prev) / prev * 100)
-                    lines.append(f"- {region}: ${curr:,.2f} vs ${prev:,.2f} → {growth:+.1f}% growth")
+                    growth = (curr - prev) / prev * 100
+                    lines.append(
+                        f"- {region}: ${curr:,.2f} vs ${prev:,.2f} → {growth:+.1f}% growth"
+                    )
                 else:
                     lines.append(f"- {region}: ${curr:,.2f}")
 

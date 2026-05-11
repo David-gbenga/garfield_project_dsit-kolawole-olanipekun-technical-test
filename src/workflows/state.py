@@ -1,6 +1,6 @@
 """State definitions for LangGraph workflows."""
 
-from typing import TypedDict
+from typing import Any, Literal, TypedDict
 
 
 class QueryState(TypedDict, total=False):
@@ -13,21 +13,21 @@ class QueryState(TypedDict, total=False):
     - Keep state flat for simplicity (avoid nested dicts unless necessary)
     - Consider immutability patterns if state becomes complex
     """
-    question: str          # Input: user's natural language question
-    sql_query: str         # Generated SQL query
-    results: dict          # Query execution results
-    answer: str            # Final natural language answer
-    error: str             # Error message if something fails
-    metadata: dict         # Additional metadata (execution time, etc.)
 
+    question: str  # Input: user's natural language question
+    sql_query: str  # Generated SQL query
+    results: dict  # Query execution results
+    answer: str  # Final natural language answer
+    error: str  # Error message if something fails
+    metadata: dict  # Additional metadata (execution time, etc.)
 
-from typing import Any, Literal
 
 StepStatus = Literal["pending", "running", "completed", "failed", "skipped"]
 
 
 class QueryStep(TypedDict, total=False):
     """One executable step in a complex multi-query plan."""
+
     step_id: str
     description: str
     sql_template: str
@@ -43,6 +43,7 @@ class QueryStep(TypedDict, total=False):
 
 class MultiQueryState(QueryState, total=False):
     """State for dependency-aware multi-query LangGraph workflow."""
+
     is_complex: bool
     plan: list[QueryStep]
     current_step_id: str

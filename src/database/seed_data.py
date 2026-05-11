@@ -1,9 +1,9 @@
 """Seed database with realistic sample data."""
 
+import random
 import sqlite3
 from datetime import date, timedelta
 from pathlib import Path
-import random
 
 
 def seed_database(db_path: str = "data/garfield.db"):
@@ -19,7 +19,7 @@ def seed_database(db_path: str = "data/garfield.db"):
 
     # Keep seeded data deterministic so tests and walkthrough values are reproducible.
     random.seed(3)
-    
+
     # Ensure data directory exists
     Path(db_path).parent.mkdir(parents=True, exist_ok=True)
 
@@ -48,26 +48,22 @@ def seed_database(db_path: str = "data/garfield.db"):
         ("CUST003", "CloudFirst Solutions", "Technology", 1200),
         ("CUST004", "AI Innovations Ltd", "Technology", 380),
         ("CUST005", "DevOps Masters", "Technology", 650),
-
         # Manufacturing companies
         ("CUST006", "Industrial Solutions", "Manufacturing", 8000),
         ("CUST007", "Precision Parts Co", "Manufacturing", 3500),
         ("CUST008", "Assembly Line Systems", "Manufacturing", 5200),
         ("CUST009", "Quality Manufacturing", "Manufacturing", 2800),
-
         # Finance companies
         ("CUST010", "Global Bank Group", "Finance", 15000),
         ("CUST011", "Investment Partners", "Finance", 4500),
         ("CUST012", "Financial Advisory", "Finance", 1200),
         ("CUST013", "Asset Management Co", "Finance", 2200),
-
         # Retail companies
         ("CUST014", "Retail Dynamics", "Retail", 1200),
         ("CUST015", "Consumer Goods Plus", "Retail", 850),
         ("CUST016", "E-Commerce Leaders", "Retail", 600),
         ("CUST017", "Marketplace Connect", "Retail", 320),
         ("CUST018", "Local Retail Chain", "Retail", 180),
-
         # Services companies
         ("CUST019", "Professional Services", "Services", 2800),
         ("CUST020", "Consulting Experts", "Services", 1500),
@@ -84,7 +80,7 @@ def seed_database(db_path: str = "data/garfield.db"):
         created = date(2021, 1, 1) + timedelta(days=months_ago * 30)
         cursor.execute(
             "INSERT INTO customers VALUES (?, ?, ?, ?, ?)",
-            (cust_id, name, industry, emp_count, created.isoformat())
+            (cust_id, name, industry, emp_count, created.isoformat()),
         )
 
     # Seed products (12 products across categories)
@@ -92,25 +88,19 @@ def seed_database(db_path: str = "data/garfield.db"):
         ("PROD001", "Enterprise Widget Pro", "Widgets", 2499.99),
         ("PROD002", "Standard Widget", "Widgets", 499.99),
         ("PROD003", "Widget Lite", "Widgets", 149.99),
-
         ("PROD004", "Premium Gadget Plus", "Gadgets", 1999.99),
         ("PROD005", "Smart Gadget", "Gadgets", 899.99),
         ("PROD006", "Basic Gadget", "Gadgets", 299.99),
-
         ("PROD007", "Professional Tool Master", "Tools", 1499.99),
         ("PROD008", "Advanced Tool Kit", "Tools", 799.99),
         ("PROD009", "Standard Tool Set", "Tools", 349.99),
-
         ("PROD010", "Ultimate Device Ultra", "Devices", 4999.99),
         ("PROD011", "Advanced Device", "Devices", 2499.99),
         ("PROD012", "Starter Device", "Devices", 999.99),
     ]
 
     for prod_id, name, category, price in products:
-        cursor.execute(
-            "INSERT INTO products VALUES (?, ?, ?, ?)",
-            (prod_id, name, category, price)
-        )
+        cursor.execute("INSERT INTO products VALUES (?, ?, ?, ?)", (prod_id, name, category, price))
 
     # Seed sales transactions with realistic patterns
     regions = ["North", "South", "East", "West"]
@@ -119,11 +109,19 @@ def seed_database(db_path: str = "data/garfield.db"):
     # Customer spending patterns (some customers spend more)
     customer_tiers = {
         # Enterprise customers (high spend)
-        "CUST006": 3.0, "CUST010": 2.8, "CUST001": 2.5, "CUST008": 2.2,
+        "CUST006": 3.0,
+        "CUST010": 2.8,
+        "CUST001": 2.5,
+        "CUST008": 2.2,
         # Mid-market customers
-        "CUST003": 1.5, "CUST007": 1.4, "CUST011": 1.3, "CUST019": 1.2,
+        "CUST003": 1.5,
+        "CUST007": 1.4,
+        "CUST011": 1.3,
+        "CUST019": 1.2,
         # Small customers (lower spend)
-        "CUST018": 0.5, "CUST025": 0.4, "CUST009": 0.6,
+        "CUST018": 0.5,
+        "CUST025": 0.4,
+        "CUST009": 0.6,
     }
 
     # Product popularity (some products sell better)
@@ -169,15 +167,11 @@ def seed_database(db_path: str = "data/garfield.db"):
 
             # Weighted product selection
             product = random.choices(
-                products,
-                weights=[product_weights.get(p[0], 1.0) for p in products]
+                products, weights=[product_weights.get(p[0], 1.0) for p in products]
             )[0]
 
             # Weighted region selection
-            region = random.choices(
-                regions,
-                weights=[regional_multipliers[r] for r in regions]
-            )[0]
+            region = random.choices(regions, weights=[regional_multipliers[r] for r in regions])[0]
 
             # Calculate quantity (enterprise customers buy larger quantities)
             if customer_multiplier > 2.0:
@@ -205,8 +199,18 @@ def seed_database(db_path: str = "data/garfield.db"):
                    (transaction_id, customer_id, customer_name, product_id, product_name,
                     region, revenue, quantity, quarter, transaction_date)
                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                (transaction_id, customer[0], customer[1], product[0], product[1],
-                 region, revenue, quantity, quarter, trans_date.isoformat())
+                (
+                    transaction_id,
+                    customer[0],
+                    customer[1],
+                    product[0],
+                    product[1],
+                    region,
+                    revenue,
+                    quantity,
+                    quarter,
+                    trans_date.isoformat(),
+                ),
             )
             transaction_id += 1
 
@@ -221,7 +225,9 @@ def seed_database(db_path: str = "data/garfield.db"):
     # Seed product_metrics with realistic conversion patterns
     for product in products:
         # Premium products have lower conversion but higher revenue
-        is_premium = "Premium" in product[1] or "Enterprise" in product[1] or "Ultimate" in product[1]
+        is_premium = (
+            "Premium" in product[1] or "Enterprise" in product[1] or "Ultimate" in product[1]
+        )
 
         for quarter in quarters:
             # Visits increase over time
@@ -239,7 +245,7 @@ def seed_database(db_path: str = "data/garfield.db"):
 
             cursor.execute(
                 "INSERT INTO product_metrics VALUES (?, ?, ?, ?)",
-                (product[0], quarter, visits, conversions)
+                (product[0], quarter, visits, conversions),
             )
 
     conn.commit()
@@ -250,7 +256,7 @@ def seed_database(db_path: str = "data/garfield.db"):
     print(f"  - {len(products)} products across {len(set(p[2] for p in products))} categories")
     print(f"  - {transaction_id - 1} sales transactions")
     print(f"  - {len(products) * len(quarters)} product metrics records")
-    print(f"  - Realistic patterns: seasonal trends, regional variations, customer tiers")
+    print("  - Realistic patterns: seasonal trends, regional variations, customer tiers")
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ from typing import Any
 
 from langgraph.graph import END, StateGraph
 
-from src.clients.base import DataClient, QueryResult
+from src.clients.base import DataClient
 from src.prompts.templates import format_answer_prompt, generate_sql_prompt
 from src.utils.exceptions import QueryExecutionError, QueryGenerationError
 from src.utils.logger import get_logger
@@ -39,9 +39,8 @@ class MultiQueryWorkflow:
     def __init__(self, data_client: DataClient):
         self.data_client = data_client
 
-   
-   # Classification and Routing
-   
+    # Classification and Routing
+
     def classify_question_node(self, state: MultiQueryState) -> dict[str, Any]:
         """Decide whether the question needs multi-query planning."""
         question = state["question"]
@@ -74,11 +73,9 @@ class MultiQueryWorkflow:
     def route_by_complexity(self, state: MultiQueryState) -> str:
         """Conditional edge used by LangGraph after classification."""
         return "create_query_plan" if state.get("is_complex") else "simple_generate_sql"
-    
-    
 
     # Simple path: same behaviour as existing simple workflow
-   
+
     def simple_generate_sql_node(self, state: MultiQueryState) -> dict[str, Any]:
         question = state["question"]
         try:
@@ -145,9 +142,17 @@ class MultiQueryWorkflow:
 
         if "average" in question_lower and "customer" in question_lower:
             plan = self._above_average_customer_plan()
-        elif "conversion" in question_lower and "top" in question_lower and "product" in question_lower:
+        elif (
+            "conversion" in question_lower
+            and "top" in question_lower
+            and "product" in question_lower
+        ):
             plan = self._top_products_conversion_plan()
-        elif "compare" in question_lower and "revenue" in question_lower and "region" in question_lower:
+        elif (
+            "compare" in question_lower
+            and "revenue" in question_lower
+            and "region" in question_lower
+        ):
             plan = self._regional_growth_driver_plan()
         else:
             error = (
@@ -306,7 +311,11 @@ class MultiQueryWorkflow:
         skipped = set(state.get("skipped_steps", []))
 
         for step in plan:
-            if step["step_id"] in completed or step["step_id"] in failed or step["step_id"] in skipped:
+            if (
+                step["step_id"] in completed
+                or step["step_id"] in failed
+                or step["step_id"] in skipped
+            ):
                 continue
             if all(dep in completed for dep in step.get("depends_on", [])):
                 return "execute_next_step"
@@ -333,7 +342,9 @@ class MultiQueryWorkflow:
         if "average" in question_lower and "customer" in question_lower:
             answer = self._synthesize_above_average(step_results, failed_steps, skipped_steps)
         elif "conversion" in question_lower and "top" in question_lower:
-            answer = self._synthesize_top_product_conversion(step_results, failed_steps, skipped_steps)
+            answer = self._synthesize_top_product_conversion(
+                step_results, failed_steps, skipped_steps
+            )
         elif "compare" in question_lower and "revenue" in question_lower:
             answer = self._synthesize_regional_growth(step_results, failed_steps, skipped_steps)
         else:
@@ -359,7 +370,7 @@ class MultiQueryWorkflow:
         }
 
     # Plan builders
-  
+
     def _above_average_customer_plan(self) -> list[QueryStep]:
         return [
             {
@@ -629,7 +640,9 @@ class MultiQueryWorkflow:
                         retriable=False,
                     )
                 filter_idx = columns.index(filter_column)
-                filtered_rows = [row for row in rows if row[filter_idx] is not None and row[filter_idx] > 0]
+                filtered_rows = [
+                    row for row in rows if row[filter_idx] is not None and row[filter_idx] > 0
+                ]
 
             values = [row[column_index] for row in filtered_rows]
             if not values:
@@ -666,9 +679,8 @@ class MultiQueryWorkflow:
     def _compact_sql(sql: str) -> str:
         return re.sub(r"\s+", " ", sql).strip()
 
-  
     # Synthesis helpers
-   
+
     def _synthesize_above_average(
         self,
         step_results: dict[str, dict[str, Any]],
@@ -768,9 +780,8 @@ class MultiQueryWorkflow:
             f"Failed steps: {failed or 'none'}. Skipped steps: {skipped or 'none'}."
         )
 
-    
     # Metadata helpers
-   
+
     def _append_route(self, state: MultiQueryState, route: str, **extra: Any) -> dict[str, Any]:
         metadata = dict(state.get("metadata", {}))
         route_path = list(metadata.get("route_path", []))

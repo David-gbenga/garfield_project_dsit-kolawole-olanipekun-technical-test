@@ -6,7 +6,8 @@ For testing, they use the llm_simulator module.
 """
 
 from typing import Any
-from src.prompts.llm_simulator import generate_sql, format_answer
+
+from src.prompts.llm_simulator import format_answer, generate_sql
 
 
 def generate_sql_prompt(question: str) -> str:

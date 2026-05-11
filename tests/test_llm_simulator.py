@@ -1,12 +1,11 @@
 """Tests for the sophisticated LLM simulator."""
 
-import pytest
 from src.prompts.llm_simulator import (
-    generate_sql,
-    format_answer,
-    match_pattern,
-    extract_quarter,
     extract_limit,
+    extract_quarter,
+    format_answer,
+    generate_sql,
+    match_pattern,
 )
 
 
@@ -140,10 +139,7 @@ class TestAnswerFormatting:
     """Test natural language answer formatting."""
 
     def test_format_total_revenue(self):
-        result = {
-            "columns": ["total_revenue"],
-            "rows": [[2300000.50]]
-        }
+        result = {"columns": ["total_revenue"], "rows": [[2300000.50]]}
         answer = format_answer("What was total revenue?", result)
         assert "total revenue" in answer.lower()
         assert "$2,300,000.50" in answer
@@ -155,7 +151,7 @@ class TestAnswerFormatting:
                 ["Acme Corp", 450000],
                 ["TechStart Inc", 380000],
                 ["Global Industries", 320000],
-            ]
+            ],
         }
         answer = format_answer("Who are the top customers?", result)
         assert "top customers" in answer.lower()
@@ -169,7 +165,7 @@ class TestAnswerFormatting:
             "rows": [
                 ["Product A", 1000],
                 ["Product B", 2000],
-            ]
+            ],
         }
         answer = format_answer("Show me the worst performing products", result)
         assert "bottom" in answer.lower()
@@ -181,7 +177,7 @@ class TestAnswerFormatting:
             "rows": [
                 ["North", 100000, 120000],
                 ["South", 80000, 95000],
-            ]
+            ],
         }
         answer = format_answer("Compare revenue by region", result)
         assert "North" in answer
@@ -195,7 +191,7 @@ class TestAnswerFormatting:
             "rows": [
                 ["Product A", 1000, 150, 15.0],
                 ["Product B", 800, 100, 12.5],
-            ]
+            ],
         }
         answer = format_answer("What are the conversion rates?", result)
         assert "conversion" in answer.lower()
@@ -208,7 +204,7 @@ class TestAnswerFormatting:
             "rows": [
                 ["Technology", 25, 500000],
                 ["Healthcare", 15, 300000],
-            ]
+            ],
         }
         answer = format_answer("Show revenue by industry", result)
         assert "industry" in answer.lower()
@@ -216,35 +212,23 @@ class TestAnswerFormatting:
         assert "25 customers" in answer
 
     def test_format_average(self):
-        result = {
-            "columns": ["average_spend"],
-            "rows": [[15000.75]]
-        }
+        result = {"columns": ["average_spend"], "rows": [[15000.75]]}
         answer = format_answer("What was the average spend?", result)
         assert "average" in answer.lower()
         assert "$15,000.75" in answer
 
     def test_format_count(self):
-        result = {
-            "columns": ["customer_count"],
-            "rows": [[42]]
-        }
+        result = {"columns": ["customer_count"], "rows": [[42]]}
         answer = format_answer("How many customers?", result)
         assert "42" in answer
 
     def test_format_empty_results(self):
-        result = {
-            "columns": [],
-            "rows": []
-        }
+        result = {"columns": [], "rows": []}
         answer = format_answer("Some question", result)
         assert "couldn't find" in answer.lower()
 
     def test_format_table_default(self):
-        result = {
-            "columns": ["col1", "col2", "col3"],
-            "rows": [[1, 2, 3], [4, 5, 6]]
-        }
+        result = {"columns": ["col1", "col2", "col3"], "rows": [[1, 2, 3], [4, 5, 6]]}
         answer = format_answer("Generic question", result)
         assert "col1" in answer
         assert "col2" in answer
