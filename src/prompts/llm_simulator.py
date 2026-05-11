@@ -23,6 +23,38 @@ class QueryPattern:
     optional_keywords: list[str]  # At least one must be present
     sql_template: str
     description: str
+    
+def _to_number(value: Any) -> float | None:
+    """Best-effort conversion of SQLite/string values into numbers for formatting."""
+    if value is None:
+        return None
+    if isinstance(value, bool):
+        return float(value)
+    if isinstance(value, (int, float)):
+        return float(value)
+    if isinstance(value, str):
+        cleaned = value.strip().replace("$", "").replace(",", "")
+        if not cleaned:
+            return None
+        try:
+            return float(cleaned)
+        except ValueError:
+            return None
+    return None
+
+
+def _format_currency(value: Any) -> str:
+    """Safely format a value as currency without failing on strings."""
+    number = _to_number(value)
+    return f"${number:,.2f}" if number is not None else str(value)
+
+
+def _format_number(value: Any, decimals: int = 0) -> str:
+    """Safely format a value as a number without failing on strings."""
+    number = _to_number(value)
+    if number is None:
+        return str(value)
+    return f"{number:,.{decimals}f}"
 
 
 # Extensive SQL pattern library (simulates LLM's knowledge of SQL patterns)
@@ -436,11 +468,11 @@ def format_answer(question: str, results: dict[str, Any]) -> str:
         value = rows[0][0]
 
         if "revenue" in col_name:
-            return f"The total revenue was ${value:,.2f}."
+            return f"The total revenue was {_format_currency(value)}."
         elif "average" in col_name or "avg" in col_name:
-            return f"The average was ${value:,.2f}."
+            f"The average was {_format_currency(value)}."
         elif "count" in col_name:
-            return f"There were {int(value):,} in total."
+            return f"There were {_format_number(value)} in total."
         else:
             return f"The result is {value}."
 
@@ -451,7 +483,7 @@ def format_answer(question: str, results: dict[str, Any]) -> str:
             industry = row[0]
             count = row[1] if len(row) > 1 else 0
             revenue = row[2] if len(row) > 2 else 0
-            lines.append(f"- {industry}: {count} customers, ${revenue:,.2f} revenue")
+            lines.append(f"- {industry}: {_format_number(count)} customers, {_format_currency(revenue)} revenue")
         return "\n".join(lines)
 
     # Top/Bottom N lists
@@ -502,9 +534,13 @@ def format_answer(question: str, results: dict[str, Any]) -> str:
         return "\n".join(lines)
 
     # Comparison/growth data (3+ columns) - check AFTER industry
-    if len(columns) >= 3 and any(
-        term in " ".join(columns) for term in ["period", "revenue", "growth"]
-    ):
+    column_text = " ".join(columns).lower()
+    has_comparison_shape = (
+    len(columns) >= 3
+    and ("period" in column_text or "growth" in column_text)
+    and not {"transaction_id", "customer_id", "product_id", "transaction_date"}.intersection(set(columns)))
+    if has_comparison_shape:
+        
         lines = []
         for row in rows:
             region = row[0]
@@ -519,11 +555,11 @@ def format_answer(question: str, results: dict[str, Any]) -> str:
                 # Calculate growth
                 if prev and prev > 0:
                     growth = (curr - prev) / prev * 100
-                    lines.append(
-                        f"- {region}: ${curr:,.2f} vs ${prev:,.2f} → {growth:+.1f}% growth"
-                    )
+                    growth_num = _to_number(growth)
+                    growth_text = f"{growth_num:+.1f}%" if growth_num is not None else str(growth)
+                    lines.append(f"- {region}: {_format_currency(curr)} vs {_format_currency(prev)} → {growth_text} growth")
                 else:
-                    lines.append(f"- {region}: ${curr:,.2f}")
+                    lines.append(f"- {region}: {_format_currency(curr)}")
 
         return "\n".join(lines) if lines else "No comparison data available."
 
