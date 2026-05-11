@@ -2,7 +2,7 @@
 
 from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
-from src.workflows.simple_query import create_simple_workflow
+from src.workflows.multi_query import create_multi_query_workflow
 from src.clients.sqlite_client import get_data_client
 from src.utils.logger import get_logger
 from src.config.settings import settings
@@ -64,7 +64,11 @@ def chat(request: ChatRequest):
         data_client = get_data_client()
 
         # Create and run workflow
-        workflow = create_simple_workflow(data_client)
+        #workflow = create_simple_workflow(data_client)
+        #result = workflow.invoke({"question": request.question})
+        
+        # Create and run workflow
+        workflow = create_multi_query_workflow(data_client)
         result = workflow.invoke({"question": request.question})
 
         # Check for errors
