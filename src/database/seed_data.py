@@ -17,6 +17,9 @@ def seed_database(db_path: str = "data/garfield.db"):
     - Regional performance variations
     """
 
+    # Keep seeded data deterministic so tests and walkthrough values are reproducible.
+    random.seed(3)
+    
     # Ensure data directory exists
     Path(db_path).parent.mkdir(parents=True, exist_ok=True)
 
